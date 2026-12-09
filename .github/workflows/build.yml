@@ -13,7 +13,11 @@ jobs:
           git clone --recursive https://github.com/theos/theos.git $HOME/theos
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
           echo "$HOME/theos/bin" >> $GITHUB_PATH
-          # Lấy SDK chính xác từ Theos
+          
+          # Xóa thư mục sdks rỗng do Theos tự tạo
+          rm -rf $HOME/theos/sdks 
+          
+          # Tải SDK
           git clone https://github.com/theos/sdks.git $HOME/theos/sdks
           
       - name: Auto Create Makefile and Control
