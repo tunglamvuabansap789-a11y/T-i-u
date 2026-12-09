@@ -1,0 +1,37 @@
+name: Build OptClean Final
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Theos
+        uses: Randomblock1/theos-action@v1
+        
+      - name: Auto Create Makefile and Control
+        run: |
+          echo 'ARCHS = arm64 arm64e
+          TARGET = iphone:clang:latest:14.0
+          include $(THEOS)/makefiles/common.mk
+          
+          TWEAK_NAME = OptClean
+          OptClean_FILES = Tweak.xm
+          OptClean_FRAMEWORKS = UIKit Foundation
+          
+          include $(THEOS_MAKE_PATH)/tweak.mk' > Makefile
+          
+          echo 'Package: com.tunglam.optclean
+          Name: OptClean
+          Version: 1.0
+          Architecture: iphoneos-arm
+          Description: Auto clean RAM and Cache' > control
+          
+      - name: Build
+        run: make package
+        
+      - name: Upload Dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: OptClean-dylib
+          path: .theos/obj/debug/*.dylib
