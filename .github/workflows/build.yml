@@ -35,7 +35,7 @@ jobs:
       - name: Build
         run: make package
       - name: Upload Dylib
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: OptClean-dylib
           path: .theos/obj/debug/*.dylib
