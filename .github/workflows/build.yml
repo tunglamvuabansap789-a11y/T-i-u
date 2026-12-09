@@ -14,14 +14,14 @@ jobs:
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
           echo "$HOME/theos/bin" >> $GITHUB_PATH
           
-          # Xóa thư mục sdks rỗng do Theos tự tạo
           rm -rf $HOME/theos/sdks 
-          
-          # Tải SDK
           git clone https://github.com/theos/sdks.git $HOME/theos/sdks
           
       - name: Auto Create Makefile and Control
         run: |
+          # Chỉ định dùng clang của Linux thay vì toolchain bị thiếu
+          export TARGET="iphone:clang::14.0"
+          
           echo 'ARCHS = arm64 arm64e
           TARGET = iphone:clang:latest:14.0
           include $(THEOS)/makefiles/common.mk
@@ -39,7 +39,9 @@ jobs:
           Description: Auto clean RAM and Cache' > control
           
       - name: Build
-        run: make package
+        run: |
+          export TARGET="iphone:clang::14.0"
+          make package
         
       - name: Upload Dylib
         uses: actions/upload-artifact@v4
