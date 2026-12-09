@@ -6,10 +6,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       
-      - name: Setup Theos
-        uses: Randomblock1/theos-action@v1
-        with:
-          theos-dir: 'theos'
+      - name: Setup Theos, Toolchain and SDKs
+        run: |
+          # 1. Cài đặt các gói phụ thuộc
+          sudo apt-get update
+          sudo apt-get install -y git make clang libssl-dev fakeroot dpkg zip unzip
+          
+          # 2. Tải Theos
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+          
+          # 3. Tải SDKs
+          rm -rf $HOME/theos/sdks
+          git clone https://github.com/theos/sdks.git $HOME/theos/sdks
+          
+          # 4. Tải Toolchain (Bộ biên dịch dành riêng cho iOS trên Linux)
+          wget https://github.com/kabiroberai/swift-toolchain-linux/releases/download/v2.3.0/swift-5.8-ubuntu22.04.tar.xz -O /tmp/toolchain.tar.xz
+          mkdir -p $HOME/theos/toolchain/linux/iphone
+          tar -xf /tmp/toolchain.tar.xz -C $HOME/theos/toolchain/linux/iphone --strip-components=1
+          
+          # 5. Thiết lập biến môi trường
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+          echo "$HOME/theos/bin" >> $GITHUB_PATH
           
       - name: Auto Create Makefile and Control
         run: |
